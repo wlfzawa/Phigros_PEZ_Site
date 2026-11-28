@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phigros PEZ 全谱面下载站</title>
+<style>
+  :root{
+    --bg:#0a0e1a; --bg2:#11172b; --card:#161e35; --card2:#1d2842;
+    --line:#2a3557; --txt:#e8edff; --sub:#96a2c4; --accent:#4fc3ff;
+    --accent2:#7b6bff; --ez:#52c41a; --hd:#1e90ff; --in:#a855f7; --at:#ff3b5c; --sp:#ffb020;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--txt);line-height:1.6;min-height:100vh;
+    background-image:radial-gradient(circle at 15% 0%,rgba(79,195,255,.10),transparent 40%),
+                     radial-gradient(circle at 85% 10%,rgba(123,107,255,.10),transparent 40%);
+  }
+  .wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+  header{
+    position:sticky;top:0;z-index:50;background:rgba(10,14,26,.85);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+  }
+  .hbar{display:flex;align-items:center;justify-content:space-between;height:64px;flex-wrap:wrap;gap:10px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:.5px}
+  .brand .logo{
+    width:34px;height:34px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-size:18px;color:#fff;
+    box-shadow:0 4px 18px rgba(79,195,255,.35)
+  }
+  .brand small{display:block;font-size:11px;color:var(--sub);font-weight:500;letter-spacing:0}
+  .hlinks{display:flex;gap:10px;flex-wrap:wrap}
+  .hlinks a{
+    color:var(--sub);text-decoration:none;font-size:12.5px;padding:6px 12px;
+    border:1px solid var(--line);border-radius:20px;transition:.2s;white-space:nowrap
+  }
+  .hlinks a:hover{color:var(--accent);border-color:var(--accent);background:rgba(79,195,255,.08)}
+
+  .hero{padding:44px 0 30px;text-align:center}
+  .hero h1{
+    font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-1px;
+    background:linear-gradient(120deg,#fff 20%,var(--accent) 60%,var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25
+  }
+  .hero p{color:var(--sub);margin-top:12px;font-size:15px;max-width:760px;margin-left:auto;margin-right:auto}
+  .stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .stat{
+    background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:14px;padding:14px 24px;min-width:120px;box-shadow:0 8px 26px rgba(0,0,0,.25)
+  }
+  .stat b{display:block;font-size:28px;background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  .stat span{font-size:12px;color:var(--sub)}
+
+  .panel{
+    background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:16px;padding:20px;margin-bottom:22px;box-shadow:0 10px 30px rgba(0,0,0,.22)
+  }
+  .source-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .source-label{font-size:13px;color:var(--sub);font-weight:600}
+  .tabs{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px;flex-wrap:wrap}
+  .tab{
+    padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;
+    color:var(--sub);border:none;background:transparent;transition:.2s;display:flex;align-items:center;gap:7px
+  }
+  .tab.active{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 3px 12px rgba(79,195,255,.3)}
+  .tab .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
+  .tab.active .dot{opacity:1;background:#fff}
+  .btn{
+    padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;
+    border:1px solid var(--line);background:var(--bg2);color:var(--txt)
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:linear-gradient(120deg,var(--accent),var(--accent2));border:none;color:#fff}
+  .btn.primary:hover{filter:brightness(1.12);color:#fff}
+  .local-status{font-size:12px;color:var(--sub)}
+  .local-status.ok{color:#4ade80}
+  .hint{margin-top:12px;font-size:12px;color:var(--sub);line-height:1.7;padding:10px 14px;background:rgba(79,195,255,.05);border-left:3px solid var(--accent);border-radius:6px}
+  .hint a{color:var(--accent)}
+
+  .toolbar{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr auto;gap:12px;align-items:end}
+  @media(max-width:1000px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .f-search{grid-column:1/-1}}
+  .field label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+  .field input,.field select{
+    width:100%;padding:10px 13px;background:var(--bg2);border:1px solid var(--line);
+    border-radius:9px;color:var(--txt);font-size:13.5px;outline:none;transition:.2s
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,195,255,.12)}
+  .field select{cursor:pointer;appearance:auto}
+
+  .resultbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+  .resultbar .count{font-size:14px;color:var(--sub)}
+  .resultbar .count b{color:var(--accent);font-size:18px}
+  .resultbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;padding-bottom:50px}
+  .card{
+    background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:15px;padding:17px;transition:.22s;position:relative;overflow:hidden
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .card::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.7}
+  .song-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .song-name{font-size:16.5px;font-weight:700;line-height:1.3;word-break:break-word}
+  .song-id{font-size:10.5px;color:var(--sub);font-family:monospace;margin-top:4px;word-break:break-all;opacity:.8}
+  .chap-badge{
+    font-size:10px;padding:4px 9px;border-radius:20px;white-space:nowrap;flex:none;
+    background:rgba(123,107,255,.15);color:#b9aeff;border:1px solid rgba(123,107,255,.3)
+  }
+  .song-meta{font-size:11.5px;color:var(--sub);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+  .song-meta span b{color:#c7d2f0;font-weight:600}
+  .charts{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+  .chart-btn{
+    display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;cursor:pointer;
+    font-size:12px;font-weight:700;border:1px solid;transition:.18s;color:#fff
+  }
+  .chart-btn:hover{transform:scale(1.06);filter:brightness(1.15)}
+  .chart-btn:active{transform:scale(.97)}
+  .chart-btn .lv{font-size:12px}
+  .chart-btn .df{font-size:10px;opacity:.9;font-weight:600}
+  .lv-EZ{background:rgba(82,196,26,.16);border-color:var(--ez);color:#8ce05f}
+  .lv-HD{background:rgba(30,144,255,.16);border-color:var(--hd);color:#66bdff}
+  .lv-IN{background:rgba(168,85,247,.16);border-color:var(--in);color:#cf9bff}
+  .lv-AT{background:rgba(255,59,92,.16);border-color:var(--at);color:#ff7a92}
+  .lv-SP{background:rgba(255,176,32,.16);border-color:var(--sp);color:#ffcf6b}
+  .chart-btn.missing{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
+  .empty{text-align:center;padding:70px 20px;color:var(--sub);font-size:15px}
+
+  footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:var(--sub);font-size:12px;line-height:1.9}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(100px);
+    background:var(--card2);border:1px solid var(--accent);color:var(--txt);
+    padding:13px 24px;border-radius:10px;font-size:13.5px;z-index:100;
+    box-shadow:0 10px 34px rgba(0,0,0,.5);opacity:0;transition:.3s;pointer-events:none;max-width:90vw
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>Phigros PEZ 下载站<small>全谱面 · 按章节与难度归类</small></div>
+    </div>
+    <nav class="hlinks">
+      <a href="#" id="lnkTop">回到顶部</a>
+      <a href="https://github.com/wlfzawa/Phigros_PEZ" target="_blank">GitHub 仓库</a>
+      <a href="https://gitee.com/wlfzawa/Phigros_PEZ_01" target="_blank">Gitee 镜像</a>
+      <a href="https://phira.moe/" target="_blank">Phira 官网</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Phigros 全谱面 PEZ 下载站</h1>
+    <p>收录全部 Phigros 谱面，转换为 Phira 可用的 PEZ 格式（含音乐与曲绘），按章节与难度归类。支持 <b style="color:var(--accent)">GitHub</b>、<b style="color:var(--accent)">Gitee</b> 在线下载，或使用 <b style="color:var(--accent2)">本地数据源</b>。</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="panel">
+    <div class="source-row">
+      <span class="source-label">下载来源</span>
+      <div class="tabs">
+        <button class="tab active" data-mode="github"><span class="dot"></span>GitHub 在线</button>
+        <button class="tab" data-mode="gitee"><span class="dot"></span>Gitee 在线</button>
+        <button class="tab" data-mode="local"><span class="dot"></span>本地数据源</button>
+      </div>
+      <button class="btn primary" id="btnLocal" style="display:none">选择本地 PEZ 文件夹</button>
+      <input type="file" id="dirInput" webkitdirectory directory multiple hidden>
+      <span class="local-status" id="localStatus"></span>
+    </div>
+    <div class="hint" id="hintGithub">
+      GitHub 在线模式：点击难度按钮将从 <a href="https://github.com/wlfzawa/Phigros_PEZ" target="_blank">wlfzawa/Phigros_PEZ</a> 仓库直接下载对应 PEZ（完整版，含音乐与曲绘）。仓库内按章节编号顺序归类。
+    </div>
+    <div class="hint" id="hintGitee" style="display:none">
+      Gitee 在线模式（国内访问更快）：从 12 个 Gitee 分卷仓库下载，分卷按章节顺序排列（分卷 01 = 章节 00~02，依次递增）。
+    </div>
+    <div class="hint" id="hintLocal" style="display:none">
+      本地数据源模式：点击上方按钮选择存放 PEZ 的本地文件夹（可直接选本项目的 <code>Phigros_PEZ</code> 目录）。网站会按文件名建立索引，点击难度按钮即从本地磁盘下载，无需联网。灰色按钮表示本地未找到该文件。
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="field f-search"><label>搜索曲名 / 曲师 / ID</label><input id="q" placeholder="例如 Glaciaxion、Arcaea、yt..." autocomplete="off"></div>
+      <div class="field"><label>章节</label><select id="chap"></select></div>
+      <div class="field"><label>难度</label><select id="lv"><option value="">全部难度</option><option>EZ</option><option>HD</option><option>IN</option><option>AT</option><option>SP</option></select></div>
+      <div class="field"><label>排序</label><select id="sort"><option value="chapter">按章节顺序</option><option value="name">按曲名</option><option value="diff">按最高定数</option></select></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" id="reset">重置筛选</button></div>
+    </div>
+  </section>
+
+  <div class="resultbar">
+    <div class="count">找到 <b id="cnt">0</b> 首曲目 · <span id="pezcnt">0</span> 个 PEZ</div>
+    <div class="actions">
+      <button class="btn" id="copyLinks">复制筛选结果的下载链接</button>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+</div>
+
+<footer>
+  <div class="wrap">
+    数据来源：<a href="https://github.com/7aGiven/Phigros_Resource" target="_blank">7aGiven/Phigros_Resource</a> · 章节归类参考萌娘百科与官方更新记录<br>
+    谱面版权归原作者及游戏开发商所有，本站仅提供整理与下载索引，请勿用于商业用途。
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let catalog=null, songs=[], mode='github', localMap=new Map();
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+
+fetch('catalog.json').then(r=>r.json()).then(d=>{catalog=d;songs=d.songs;init()}).catch(e=>{toast('数据加载失败：'+e.message)});
+
+function init(){
+  const m=catalog.meta;
+  $('stats').innerHTML=`
+    <div class="stat"><b>${m.songs}</b><span>曲目</span></div>
+    <div class="stat"><b>${m.pez}</b><span>PEZ 文件</span></div>
+    <div class="stat"><b>${m.chapters}</b><span>章节分类</span></div>
+    <div class="stat"><b>${m.repos}</b><span>Gitee 分卷</span></div>`;
+  $('chap').innerHTML='<option value="">全部章节</option>'+catalog.chapters.map(c=>`<option value="${esc(c.dir)}">${esc(c.name)}</option>`).join('');
+  apply();
+}
+
+$('q').addEventListener('input',apply);
+$('chap').addEventListener('change',apply);
+$('lv').addEventListener('change',apply);
+$('sort').addEventListener('change',apply);
+$('reset').onclick=()=>{$('q').value='';$('chap').value='';$('lv').value='';$('sort').value='chapter';apply()};
+$('lnkTop').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})};
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');mode=t.dataset.mode;
+  const local=mode==='local';
+  $('btnLocal').style.display=local?'inline-block':'none';
+  $('hintGithub').style.display=mode==='github'?'block':'none';
+  $('hintGitee').style.display=mode==='gitee'?'block':'none';
+  $('hintLocal').style.display=local?'block':'none';
+  apply();
+});
+
+$('btnLocal').onclick=()=>$('dirInput').click();
+$('dirInput').addEventListener('change',e=>{
+  localMap.clear();
+  for(const f of e.target.files){if(f.name.toLowerCase().endsWith('.pez'))localMap.set(f.name,f)}
+  const st=$('localStatus');
+  if(localMap.size){st.textContent=`已索引 ${localMap.size} 个 PEZ`;st.classList.add('ok');toast(`本地数据源就绪：${localMap.size} 个 PEZ`)}
+  else{st.textContent='未找到 PEZ 文件';st.classList.remove('ok');toast('所选文件夹中未找到 .pez 文件')}
+  apply();
+});
+
+function linkOf(c){
+  if(mode==='github')return c.github;
+  if(mode==='gitee')return c.gitee;
+  return '';
+}
+$('copyLinks').onclick=()=>{
+  if(mode==='local'){toast('本地模式无需复制链接');return}
+  const links=[];
+  filtered().forEach(s=>s.charts.forEach(c=>{if(!$('lv').value||c.level===$('lv').value)links.push(linkOf(c))}));
+  if(!links.length){toast('没有可复制的链接');return}
+  navigator.clipboard.writeText(links.join('\n')).then(()=>toast(`已复制 ${links.length} 条链接`)).catch(()=>toast('复制失败，请检查浏览器权限'));
+};
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),chap=$('chap').value,lv=$('lv').value,sort=$('sort').value;
+  let arr=songs.filter(s=>{
+    if(chap&&s.chapterDir!==chap)return false;
+    if(lv&&!s.charts.some(c=>c.level===lv))return false;
+    if(q&&!(s.name.toLowerCase().includes(q)||s.composer.toLowerCase().includes(q)||s.id.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  const chapOrder={};catalog.chapters.forEach((c,i)=>chapOrder[c.dir]=i);
+  if(sort==='name')arr.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='diff')arr.sort((a,b)=>maxDiff(b)-maxDiff(a));
+  else arr.sort((a,b)=>(chapOrder[a.chapterDir]??999)-(chapOrder[b.chapterDir]??999)||a.name.localeCompare(b.name));
+  return arr;
+}
+function maxDiff(s){let m=0;s.charts.forEach(c=>{const v=parseFloat(c.difficulty);if(!isNaN(v)&&v>m)m=v});return m}
+
+function apply(){
+  const arr=filtered(), lvSel=$('lv').value;
+  $('cnt').textContent=arr.length;
+  let pc=0;arr.forEach(s=>pc+=s.charts.filter(c=>!lvSel||c.level===lvSel).length);
+  $('pezcnt').textContent=pc;
+  if(!arr.length){$('grid').innerHTML='<div class="empty">没有匹配的曲目，试试调整筛选条件</div>';return}
+  $('grid').innerHTML=arr.map(s=>{
+    const chap=catalog.chapters.find(c=>c.dir===s.chapterDir);
+    const charts=s.charts.filter(c=>!lvSel||c.level===lvSel).map(c=>{
+      const available=mode==='local'?localMap.has(c.file):true;
+      const size=(c.size/1024/1024).toFixed(1);
+      return `<button class="chart-btn lv-${c.level} ${available?'':'missing'}" data-github="${encodeURIComponent(c.github)}" data-gitee="${encodeURIComponent(c.gitee)}" data-file="${encodeURIComponent(c.file)}" title="定数 ${c.difficulty||'?'} · 谱师 ${esc(c.charter||'?')} · ${size}MB">
+        <span class="lv">${c.level}</span><span class="df">${c.difficulty||''}</span></button>`;
+    }).join('');
+    return `<div class="card">
+      <div class="song-top">
+        <div><div class="song-name">${esc(s.name)}</div><div class="song-id">${esc(s.id)}</div></div>
+        <div class="chap-badge">${esc(chap?chap.name:s.chapterDir)}</div>
+      </div>
+      <div class="song-meta"><span>曲师 <b>${esc(s.composer)}</b></span>${s.illustrator?`<span>画师 <b>${esc(s.illustrator)}</b></span>`:''}</div>
+      <div class="charts">${charts||'<span style="color:var(--sub);font-size:11px">无可用难度</span>'}</div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.chart-btn').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('missing')){toast('本地未找到该文件，请切换下载来源或重新选择文件夹');return}
+    if(mode==='local'){downloadLocal(decodeURIComponent(b.dataset.file));return}
+    const url=mode==='github'?decodeURIComponent(b.dataset.github):decodeURIComponent(b.dataset.gitee);
+    window.open(url,'_blank');
+    toast('已打开下载链接');
+  });
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function downloadLocal(name){
+  const f=localMap.get(name);
+  if(!f){toast('本地未找到：'+name);return}
+  const url=URL.createObjectURL(f);
+  const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('开始下载：'+f.name);
+}
+</script>
+</body>
+</html>
